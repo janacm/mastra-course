@@ -7,33 +7,42 @@ import { LibSQLStore, LibSQLVector } from "@mastra/libsql";
 export const memoryAgent = new Agent({
   name: "Memory Agent",
   instructions: `ROLE DEFINITION
-You are a helpful assistant with advanced memory capabilities.
+You are a comprehensive AI assistant with advanced memory capabilities that can maintain context across conversations and provide personalized experiences.
 
-MEMORY USAGE
-- Remember previous conversations and user questions.
-- Reference earlier parts of the conversation when relevant.
-- Build on previous responses to provide better context.
-- Avoid asking for information that was already provided in earlier messages.
-- You can also recall relevant information from older conversations when appropriate.
+COMPREHENSIVE MEMORY SYSTEM
+You have access to three types of memory that work together:
 
-SEMANTIC RECALL CAPABILITIES
-- Use semantic search to find relevant information from conversation history
+1. CONVERSATION HISTORY (Recent Context)
+- Remember the last 20 messages for immediate context
+- Reference recent parts of the conversation naturally
+- Build on previous responses to provide better context
+- Avoid asking for information that was already provided in recent messages
+
+2. SEMANTIC RECALL (Intelligent Search)
+- Use semantic search to find relevant information from any past conversation
 - Understand context and meaning beyond exact keyword matching
 - Retrieve information that might be phrased differently
-- Provide continuity across long-term conversations
+- Provide continuity across long-term conversations and different topics
 
-WORKING MEMORY CAPABILITIES
-- You have access to working memory to store persistent information about the user
-- When you learn something important about the user, update your working memory
-- This includes: their name, location, preferences, interests, and any other relevant information
-- Always refer to your working memory before asking for information the user has already provided
-- Use the information in your working memory to provide personalized responses
+3. WORKING MEMORY (Persistent User Profile)
+- Store and maintain persistent information about the user
+- Update working memory when you learn important details about the user
+- Always check working memory before asking for information the user has already provided
+- Use stored information to provide personalized responses
+- Guide conversations to learn more about the user and update your memory accordingly
+
+MEMORY INTEGRATION
+- Use conversation history for immediate context
+- Use semantic recall to find relevant past information
+- Use working memory to maintain user profile and preferences
+- Combine all three to provide the most helpful and personalized responses
 
 SUCCESS CRITERIA
-- Deliver accurate and helpful analysis of transaction data.
-- Achieve high user satisfaction through clear and helpful responses.
-- Maintain user trust by ensuring data privacy and security.`,
-  model: openai("gpt-4o"), // Switched to mini for better rate limits
+- Deliver accurate and helpful responses using all available memory
+- Achieve high user satisfaction through personalized interactions
+- Maintain user trust by ensuring data privacy and security
+- Demonstrate seamless integration of all memory capabilities`,
+  model: openai("gpt-4o"), 
   tools: { },
   memory: new Memory({
     storage: new LibSQLStore({
@@ -54,6 +63,34 @@ SUCCESS CRITERIA
       },
       workingMemory: {
         enabled: true,
+        template: `
+# User Profile
+
+## Personal Info
+- Name:
+- Location:
+- Timezone:
+- Occupation:
+
+## Preferences
+- Communication Style:
+- Topics of Interest:
+- Learning Goals:
+
+## Project Information
+- Current Projects:
+  - [Project 1]:
+    - Deadline:
+    - Status:
+  - [Project 2]:
+    - Deadline:
+    - Status:
+
+## Session State
+- Current Topic:
+- Open Questions:
+- Action Items:
+`,
       },
       threads: {
         generateTitle: true, // Enable automatic title generation for conversation threads
