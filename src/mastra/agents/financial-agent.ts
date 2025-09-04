@@ -1,7 +1,7 @@
 import { Agent } from "@mastra/core/agent";
 import { openai } from "@ai-sdk/openai";
 import { Memory } from "@mastra/memory";
-import { LibSQLStore } from "@mastra/libsql";
+import { LibSQLStore, LibSQLVector } from "@mastra/libsql";
 import { getTransactionsTool } from "../tools/get-transactions-tool";
 
 export const financialAgent = new Agent({
@@ -37,6 +37,13 @@ MEMORY USAGE
 - Reference earlier parts of the conversation when relevant.
 - Build on previous responses to provide better context.
 - Avoid asking for information that was already provided in earlier messages.
+- You can also recall relevant information from older conversations when appropriate.
+
+SEMANTIC RECALL CAPABILITIES
+- Use semantic search to find relevant financial information from conversation history
+- Understand context and meaning beyond exact keyword matching
+- Retrieve information that might be phrased differently
+- Provide continuity across long-term financial discussions
 
 SUCCESS CRITERIA
 - Deliver accurate and helpful analysis of transaction data.
@@ -47,9 +54,14 @@ SUCCESS CRITERIA
   memory: new Memory({
     storage: new LibSQLStore({
       url: "file:memory.db", // local file-system database. Location is relative to the output directory `.mastra/output`
-    }),
+    }), // Storage for message history
+    vector: new LibSQLVector({
+      connectionUrl: "file:vector.db", // relative path from the `.mastra/output` directory
+    }), // Vector database for semantic search
+    embedder: openai.embedding("text-embedding-3-small"), // Embedder for message embeddings
     options: {
-      lastMessages: 20, // Include the last 20 messages in the context instead of the default 10
+      lastMessages: 20, // Include the last 20 messages in the context
+      semanticRecall: true, // Enable semantic recall with default settings
     },
-  }), // Add memory here
+  }), 
 });
